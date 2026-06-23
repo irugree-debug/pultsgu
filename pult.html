@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Remote Control</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            background: transparent;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .pult-container {
+            position: fixed;
+            bottom: -1vh; 
+            right: 15vw;
+            height: 35vh;
+            aspect-ratio: 750 / 1600;
+            background-image: url('pult.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: bottom center;
+            pointer-events: none;
+        }
+
+        .btn {
+            position: absolute;
+            width: 15%;
+            height: 7%;
+            border-radius: 50%;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            border: none;
+            outline: none;
+            pointer-events: auto;
+            transition: background 0.1s, box-shadow 0.1s;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn.active {
+            background: rgba(255, 0, 0, 0.5);
+            box-shadow: 0 0 20px 10px rgba(255, 0, 0, 0.8), inset 0 0 15px rgba(255, 0, 0, 0.9);
+        }
+
+        #btn-1 { top: 24.3%; left: 25.4%; }
+        #btn-2 { top: 24.3%; left: 79.6%; }
+        #btn-3 { top: 35.5%; left: 27.4%; }
+        #btn-4 { top: 35.5%; left: 77.6%; }
+    </style>
+</head>
+<body>
+
+    <div class="pult-container">
+        <div class="btn" id="btn-1" data-id="1"></div>
+        <div class="btn" id="btn-2" data-id="2"></div>
+        <div class="btn" id="btn-3" data-id="3"></div>
+        <div class="btn" id="btn-4" data-id="4"></div>
+    </div>
+
+    <script>
+		function triggerAction(id, isPressed) {
+			const btn = document.getElementById(`btn-${id}`);
+			if (!btn) return;
+
+			if (isPressed) {
+				btn.classList.add('active');
+				// Отправка события в Pawn
+				if (window.cef) {
+					window.cef.emit('pult:action', parseInt(id), 1);
+				}
+			} else {
+				btn.classList.remove('active');
+				// Отправка события в Pawn
+				if (window.cef) {
+					window.cef.emit('pult:action', parseInt(id), 0);
+				}
+			}
+		}
+
+        // Обработка мыши
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('mousedown', () => triggerAction(btn.dataset.id, true));
+            btn.addEventListener('mouseup', () => triggerAction(btn.dataset.id, false));
+            btn.addEventListener('mouseleave', () => triggerAction(btn.dataset.id, false));
+        });
+
+        // Обработка клавиатуры
+        const keyMap = { 'Digit1': '1', 'Digit2': '2', 'Digit3': '3', 'Digit4': '4' };
+
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            if (keyMap[e.code]) triggerAction(keyMap[e.code], true);
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (keyMap[e.code]) triggerAction(keyMap[e.code], false);
+        });
+    </script>
+</body>
+</html>
